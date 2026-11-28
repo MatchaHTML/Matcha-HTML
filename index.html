@@ -69,7 +69,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow)}
 /* menu cards */
 .menu{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--navy2);border:3px solid rgba(255,244,220,.25);margin-bottom:8px}
 .menu.has{border-color:var(--green)}
-.menu .n{font-weight:500}.mEd{background:none;border:2px solid rgba(255,244,220,.45);color:var(--cream);font-size:13px;padding:2px 8px;margin-left:8px;cursor:pointer;vertical-align:2px}.menu .p{font-family:var(--px);font-size:10px;color:var(--yellow);margin-top:6px}
+.menu .n{font-weight:500}.grip{font-size:22px;padding:6px 6px 6px 0;cursor:grab;touch-action:none;user-select:none;opacity:.7;flex:none}.menu.drag{opacity:.9;box-shadow:6px 6px 0 var(--orange);border-color:var(--yellow);position:relative;z-index:3}.mEd{background:none;border:2px solid rgba(255,244,220,.45);color:var(--cream);font-size:13px;padding:2px 8px;margin-left:8px;cursor:pointer;vertical-align:2px}.menu .p{font-family:var(--px);font-size:10px;color:var(--yellow);margin-top:6px}
 .qty{display:flex;align-items:center;gap:8px}
 .qty button{width:38px;height:38px;border:3px solid var(--cream);background:transparent;font-family:var(--px);font-size:14px;cursor:pointer}
 .qty span{font-family:var(--px);font-size:14px;min-width:26px;text-align:center}
@@ -427,9 +427,10 @@ function ownSeg(el,cur,set,withShop){const list=S.owners.map(o=>o.name).concat(w
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(+b.dataset.i);el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})}
 function renderSell(){
   if(!$('#sDate').value)$('#sDate').value=TODAY();
-  $('#menuList').innerHTML=S.menus.map((m,i)=>'<div class="menu'+(cart[i]?' has':'')+'"><div><div class="n">'+esc(m.name)+'<button class="mEd" data-me="'+i+'">✎ แก้ไข</button></div><div class="p">฿'+m.price+'</div></div><div class="qty"><button data-i="'+i+'" data-d="-1">−</button><span>'+(cart[i]||0)+'</span><button data-i="'+i+'" data-d="1">+</button></div></div>').join('');
+  $('#menuList').innerHTML=S.menus.map((m,i)=>'<div class="menu'+(cart[i]?' has':'')+'" data-idx="'+i+'"><span class="grip" data-grip>☰</span><div style="flex:1;min-width:0"><div class="n">'+esc(m.name)+'<button class="mEd" data-me="'+i+'">✎ แก้ไข</button></div><div class="p">฿'+m.price+'</div></div><div class="qty"><button data-i="'+i+'" data-d="-1">−</button><span>'+(cart[i]||0)+'</span><button data-i="'+i+'" data-d="1">+</button></div></div>').join('');
   $$('#menuList .qty button').forEach(b=>b.onclick=()=>{const i=b.dataset.i;cart[i]=Math.max(0,(cart[i]||0)+ +b.dataset.d);renderSell()});
   $$('#menuList [data-me]').forEach(b=>b.onclick=()=>openMenuEd(+b.dataset.me));
+  $$('#menuList [data-grip]').forEach(g=>g.onpointerdown=menuDrag);
   $('#sTotal').textContent=fmt(cartTotal());
   if(slip)renderSlip();
 }
@@ -482,6 +483,21 @@ $('#sSave').onclick=async()=>{
   }catch(e){toast('บันทึกไม่ได้: '+e.message)}finally{loading(false)}
 };
 
+function menuDrag(e){
+  e.preventDefault();const el=e.target.closest('.menu'),box=$('#menuList');el.classList.add('drag');
+  const g=e.target;try{g.setPointerCapture(e.pointerId)}catch(_){}
+  let y0=e.clientY;
+  const move=ev=>{const y=ev.clientY;el.style.transform='translateY('+(y-y0)+'px)';
+    const others=[...box.children].filter(x=>x!==el);
+    for(const o of others){const r=o.getBoundingClientRect(),mid=r.top+r.height/2;
+      const before=el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_PRECEDING;
+      if(before&&y<mid){const h=el.getBoundingClientRect().top;box.insertBefore(el,o);y0+=el.getBoundingClientRect().top-h;el.style.transform='translateY('+(y-y0)+'px)';break}
+      if(!before&&y>mid){const h=el.getBoundingClientRect().top;box.insertBefore(el,o.nextSibling);y0+=el.getBoundingClientRect().top-h;el.style.transform='translateY('+(y-y0)+'px)'}}};
+  const up=()=>{g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+    el.classList.remove('drag');el.style.transform='';
+    const order=[...box.children].map(x=>+x.dataset.idx);
+    if(order.some((v,i)=>v!==i)){S.menus=order.map(i=>S.menus[i]);const c={};order.forEach((old,ni)=>{if(cart[old])c[ni]=cart[old]});cart=c;renderSell();saveSettings()}};
+  g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}
 let meIdx=-1;
 function openMenuEd(i){const m=S.menus[i];if(!m)return;meIdx=i;$('#meName').value=m.name;$('#mePrice').value=m.price;$('#meBase').value=m.base||'none';$('#menuM').style.display='flex'}
 $('#meCancel').onclick=()=>{$('#menuM').style.display='none'};
