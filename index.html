@@ -69,7 +69,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow)}
 /* menu cards */
 .menu{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--navy2);border:3px solid rgba(255,244,220,.25);margin-bottom:8px}
 .menu.has{border-color:var(--green)}
-.menu .n{font-weight:500}.menu .p{font-family:var(--px);font-size:10px;color:var(--yellow);margin-top:6px}
+.menu .n{font-weight:500}.mEd{background:none;border:2px solid rgba(255,244,220,.45);color:var(--cream);font-size:13px;padding:2px 8px;margin-left:8px;cursor:pointer;vertical-align:2px}.menu .p{font-family:var(--px);font-size:10px;color:var(--yellow);margin-top:6px}
 .qty{display:flex;align-items:center;gap:8px}
 .qty button{width:38px;height:38px;border:3px solid var(--cream);background:transparent;font-family:var(--px);font-size:14px;cursor:pointer}
 .qty span{font-family:var(--px);font-size:14px;min-width:26px;text-align:center}
@@ -296,6 +296,14 @@ nav button.on{background:var(--navy);color:var(--yellow)}
   <div id="editBody"></div>
   <div class="row"><button class="btn ghost" id="edCancel">CANCEL</button><button class="btn" id="edSave">SAVE &gt;</button></div>
 </div></div>
+<div class="modal" id="menuM"><div class="box">
+  <div class="bar" style="position:static;margin:-14px -14px 10px"><span>edit_menu.txt</span><span class="dots"><i></i><i></i><i></i></span></div>
+  <label>ชื่อเมนู</label><input id="meName">
+  <div class="row"><div><label>ราคา (บาท)</label><input id="mePrice" type="number" inputmode="decimal"></div>
+    <div><label>ฐานเครื่องดื่ม</label><select id="meBase"><option value="milk">นมสด</option><option value="oat">นมโอ๊ต</option><option value="coco">มะพร้าว</option><option value="none">อื่นๆ</option></select></div></div>
+  <div class="row"><button class="btn ghost" id="meCancel">ยกเลิก</button><button class="btn" id="meSave">บันทึก &gt;</button></div>
+  <button class="btn ghost" id="meDel" style="margin-top:10px;width:100%;border-color:var(--red);color:var(--red)">🗑 ลบเมนูนี้</button>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="loading" id="loading"><div id="loadTxt">LOADING...</div><div class="pbar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 
@@ -419,8 +427,9 @@ function ownSeg(el,cur,set,withShop){const list=S.owners.map(o=>o.name).concat(w
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(+b.dataset.i);el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})}
 function renderSell(){
   if(!$('#sDate').value)$('#sDate').value=TODAY();
-  $('#menuList').innerHTML=S.menus.map((m,i)=>'<div class="menu'+(cart[i]?' has':'')+'"><div><div class="n">'+esc(m.name)+'</div><div class="p">฿'+m.price+'</div></div><div class="qty"><button data-i="'+i+'" data-d="-1">−</button><span>'+(cart[i]||0)+'</span><button data-i="'+i+'" data-d="1">+</button></div></div>').join('');
+  $('#menuList').innerHTML=S.menus.map((m,i)=>'<div class="menu'+(cart[i]?' has':'')+'"><div><div class="n">'+esc(m.name)+'<button class="mEd" data-me="'+i+'">✎ แก้ไข</button></div><div class="p">฿'+m.price+'</div></div><div class="qty"><button data-i="'+i+'" data-d="-1">−</button><span>'+(cart[i]||0)+'</span><button data-i="'+i+'" data-d="1">+</button></div></div>').join('');
   $$('#menuList .qty button').forEach(b=>b.onclick=()=>{const i=b.dataset.i;cart[i]=Math.max(0,(cart[i]||0)+ +b.dataset.d);renderSell()});
+  $$('#menuList [data-me]').forEach(b=>b.onclick=()=>openMenuEd(+b.dataset.me));
   $('#sTotal').textContent=fmt(cartTotal());
   if(slip)renderSlip();
 }
@@ -473,6 +482,15 @@ $('#sSave').onclick=async()=>{
   }catch(e){toast('บันทึกไม่ได้: '+e.message)}finally{loading(false)}
 };
 
+let meIdx=-1;
+function openMenuEd(i){const m=S.menus[i];if(!m)return;meIdx=i;$('#meName').value=m.name;$('#mePrice').value=m.price;$('#meBase').value=m.base||'none';$('#menuM').style.display='flex'}
+$('#meCancel').onclick=()=>{$('#menuM').style.display='none'};
+$('#meSave').onclick=()=>{const n=$('#meName').value.trim(),pr=+$('#mePrice').value;
+  if(!n||!(pr>0))return toast('ใส่ชื่อเมนูและราคาก่อนนะคะ');
+  Object.assign(S.menus[meIdx],{name:n,price:pr,base:$('#meBase').value});$('#menuM').style.display='none';renderSell();saveSettings()};
+$('#meDel').onclick=()=>{const m=S.menus[meIdx];if(!m||!confirm('ลบเมนู "'+m.name+'" ?\n(รายการขายเก่าในประวัติยังอยู่ครบ)'))return;
+  S.menus.splice(meIdx,1);const c={};Object.keys(cart).forEach(k=>{k=+k;if(k<meIdx)c[k]=cart[k];else if(k>meIdx)c[k-1]=cart[k]});cart=c;
+  $('#menuM').style.display='none';renderSell();saveSettings()};
 $('#newMenuBtn').onclick=()=>{const p=$('#newMenu');p.style.display=p.style.display==='none'?'block':'none';if(p.style.display==='block')$('#nmName').focus()};
 $('#nmSave').onclick=()=>{const n=$('#nmName').value.trim(),pr=+$('#nmPrice').value;
   if(!n||!(pr>0))return toast('ใส่ชื่อเมนูและราคาก่อนนะคะ');
