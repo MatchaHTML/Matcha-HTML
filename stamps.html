@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1E3A8A">
+<title>MATCHA.HTML — สะสมแต้ม</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root{--navy:#1E3A8A;--navy2:#172E6E;--cream:#FFF4DC;--yellow:#F5B82E;--orange:#EC7A2C;--green:#8BD45A;--red:#FF7A6B;--px:"Press Start 2P",monospace;--th:"Kanit",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-size:17px}
+body{background:var(--navy);color:var(--cream);font-family:var(--th);font-weight:500;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.bar{position:sticky;top:0;z-index:5;background:var(--cream);color:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-family:var(--px);font-size:10px}
+.bar .dots{display:flex;gap:6px}.bar .dots i{width:10px;height:10px;display:block;background:var(--navy)}
+.bar .dots i:nth-child(1){background:var(--orange)}.bar .dots i:nth-child(2){background:var(--yellow)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 60px}
+header{display:flex;align-items:center;gap:12px;padding:18px 0 6px}
+header img{width:44px;image-rendering:pixelated}
+.logo{font-family:var(--px);font-size:16px}.logo b{color:var(--yellow);font-weight:normal}
+.sub{font-family:var(--px);font-size:8px;color:var(--yellow);margin-top:8px}.sub em{color:var(--orange);font-style:normal}
+.lnk{display:inline-block;padding:8px 10px;text-decoration:none;font-size:14px;font-weight:600;border:2px solid rgba(255,244,220,.5);color:var(--cream)}
+.lnk.y{background:var(--yellow);color:var(--navy);border-color:var(--yellow)}
+.box{background:var(--navy2);border:3px solid rgba(255,244,220,.3);padding:14px;margin-top:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-size:15px;opacity:.9}
+input[type=date],input[type=text],input[type=number],input[type=password]{background:var(--cream);color:var(--navy);border:0;padding:11px 12px;font-size:17px;font-weight:600;min-width:0}
+.btn{border:0;padding:12px 14px;font-weight:600;font-size:16px;background:var(--cream);color:var(--navy)}
+.btn.y{background:var(--yellow)}.btn.o{background:var(--orange);color:var(--cream)}.btn.g{background:var(--green);color:var(--navy)}
+.btn.ghost{background:transparent;border:2px solid rgba(255,244,220,.5);color:var(--cream)}
+.btn.red{background:var(--red);color:var(--navy)}
+.btn:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stats>div{background:var(--navy2);border:3px solid rgba(255,244,220,.25);padding:10px;text-align:center}
+.stats .k{font-size:14px;opacity:.9}.stats .v{font-family:var(--px);font-size:15px;margin-top:8px;color:var(--yellow)}
+.list{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.m{background:var(--cream);color:var(--navy);padding:12px 12px 12px 14px;display:flex;align-items:center;gap:10px}
+.m.free{background:var(--green)}
+.m .info{flex:1;min-width:0}
+.m .nm{font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .meta{font-size:13px;opacity:.75;margin-top:2px}
+.cells{display:flex;gap:3px;margin-top:6px}.cells i{flex:1;max-width:22px;height:16px;border:2px solid var(--navy);display:block}.cells i.on{background:var(--navy)}
+.m .cnt{font-family:var(--px);font-size:11px;margin-top:6px}
+.tags{margin-top:3px}.m .tag{display:inline-block;background:var(--orange);color:var(--cream);font-size:13px;padding:1px 8px;margin-right:6px}
+.m .tag.n{background:var(--navy);color:var(--cream)}
+.plus{width:62px;height:62px;flex:none;border:0;background:var(--navy);color:var(--yellow);font-family:var(--px);font-size:14px}
+.more{width:42px;height:62px;flex:none;border:2px solid var(--navy);background:transparent;color:var(--navy);font-size:22px;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(10,20,50,.75);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.modal.on{display:flex}
+.sheet{background:var(--navy);border-top:4px solid var(--yellow);width:100%;max-width:720px;max-height:90vh;overflow:auto;padding:18px 16px 28px}
+.sheet h3{font-size:22px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.sheet h3 button{background:none;border:0;color:var(--cream);font-size:26px}
+.sec{margin-top:16px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:52px;height:52px;border:0;background:var(--cream);color:var(--navy);font-size:24px;font-weight:600}
+.qty input{width:70px;text-align:center}
+.hist{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.h{display:flex;align-items:center;gap:8px;background:var(--navy2);padding:8px 10px;font-size:15px}
+.h .d{flex:1}
+.h .q{font-weight:600}.h .q.r{color:var(--orange)}
+.h button{background:none;border:2px solid rgba(255,244,220,.4);color:var(--cream);font-size:13px;padding:4px 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cream);color:var(--navy);padding:12px 16px;box-shadow:4px 4px 0 var(--orange);z-index:50;display:none;max-width:90vw;font-weight:600}
+.empty{opacity:.8;text-align:center;padding:30px 0}
+#imgOut{width:100%;margin-top:12px;border:3px solid var(--cream)}
+/* ---- โปสเตอร์ (ใช้ตอนบันทึกรูป) ---- */
+#poster{position:fixed;left:-99999px;top:0;width:1240px;height:1754px;background:#1E3A8A;overflow:hidden;font-family:"Press Start 2P",monospace;color:#FFF4DC}
+#poster .bgt{position:absolute;left:-200px;top:-120px;font-size:22px;line-height:64px;letter-spacing:6px;opacity:.04;white-space:pre;transform:rotate(-8deg)}
+#poster .fr{position:absolute;left:34px;top:34px;right:34px;bottom:34px;border:6px solid rgba(255,244,220,.3);border-radius:30px}
+#poster .lg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:46px;color:#F5B82E;letter-spacing:2px}
+#poster .lg span{color:#FFF4DC}
+#poster .lgs{position:absolute;top:142px;left:0;right:0;text-align:center;font-size:16px;color:#F5B82E;letter-spacing:4px}
+#poster .lgs b{color:#EC7A2C;font-weight:normal;margin-right:10px}
+#poster .hero{position:absolute;top:196px;left:0;right:0;text-align:center}
+#poster .ty{font-size:76px;letter-spacing:4px}#poster .ty span{color:#EC7A2C}
+#poster .tth{font-family:Kanit;font-weight:600;font-size:40px;color:#F5B82E;margin-top:14px}
+#poster .win{position:absolute;top:390px;left:80px;right:80px;bottom:232px;background:#FFF4DC;border-radius:26px;box-shadow:16px 16px 0 #EC7A2C;overflow:hidden;display:flex;flex-direction:column}
+#poster .wb{background:#F5B82E;color:#1E3A8A;font-size:18px;padding:18px 26px;display:flex;justify-content:space-between;align-items:center}
+#poster .wb .dt{font-family:Kanit;font-weight:600;font-size:24px}
+#poster .cols{flex:1;display:flex;gap:22px;padding:22px 24px}
+#poster .col{flex:1;display:flex;flex-direction:column;gap:10px}
+#poster .r{flex:1;max-height:110px;display:flex;align-items:center;gap:12px;background:#fff;border:3px solid rgba(30,58,138,.18);border-radius:14px;padding:0 12px;color:#1E3A8A;min-width:0}
+#poster .r.w{background:#8BD45A;border-color:#8BD45A}
+#poster .n{font-family:Kanit;font-weight:600;font-size:30px;width:150px;white-space:nowrap;overflow:hidden;line-height:1.25}
+#poster .n small{display:block;font-size:19px;background:#FFF4DC;border-radius:6px;padding:0 8px;width:max-content;line-height:1.5;margin-top:2px}
+#poster .pc{display:flex;gap:3px;flex:none}#poster .pc i{width:16px;height:30px;border:3px solid #1E3A8A;border-radius:4px;display:block}#poster .pc i.on{background:#1E3A8A}
+#poster .st{margin-left:auto;white-space:nowrap;font-size:15px;opacity:.75}
+#poster .fb{margin-left:auto;background:#EC7A2C;color:#FFF4DC;padding:8px;border-radius:6px;font-family:Kanit;font-weight:600;font-size:22px;white-space:nowrap}
+#poster .nx{margin-left:auto;font-family:Kanit;font-weight:600;font-size:24px;color:#EC7A2C;white-space:nowrap}
+#poster.dense .n{font-size:24px;width:130px}#poster.dense .n small{font-size:15px}
+#poster.dense .pc i{width:14px;height:22px;border-width:2px}#poster.dense .cols{gap:16px}#poster.dense .col{gap:6px}
+#poster.dense .fb{font-size:17px;padding:5px 6px}#poster.dense .nx{font-size:19px}
+#poster .ft{position:absolute;bottom:78px;left:0;right:0;text-align:center}
+#poster .ft .a{font-family:Kanit;font-weight:600;font-size:34px;padding:0 90px;line-height:1.35}
+#poster .ft .b{font-family:Kanit;font-weight:600;font-size:26px;color:#F5B82E;margin-top:8px;padding:0 90px}
+#poster .ft .h{font-size:18px;letter-spacing:6px;opacity:.4;margin-top:18px}
+/* thai-readable */
+</style>
+</head>
+<body>
+<div class="bar"><span>stamps.html</span><span class="dots"><i></i><i></i><i></i></span></div>
+<div class="wrap">
+  <header><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACoCAYAAAAy/QYeAAAB6UlEQVR42u3cIXLCQBSA4bcMojfAkUp0JaoqB+AAtVwAXYFkuEBtD5ADoHoCNAIBsh6BCxdozQ4k7OT7PDNM8s9bkXmbpvNN0L/9+3eb87u3n4/U5f8ceVUIBsEgGASDYEAwCAbBIBgEg2BAMNzD2COIQX51NmEQDIJBMAgGBINgEAyCQTAIBgSDYOhVyt2tPu8WrcdXrqpukgmDIwnBIBgEA4JBMAgGwSAYBAOCQTD0JrWXo6/OmDAIBsEgGAQDgkEwCAbBIBgEA4JBMEQZN4FXdePpxZ83gUfmTeCd/s/zbmHC4EhCMAgGwYBgEAyCQTAIBsGAYBAMUd5u9fb06ekVbPW6NmFwJCEYBINgQDAIBsEgGASDYEAwCIYob7e6a6vZV9bvtoelt2zCIBgEg2AQDAgGwSAYBINgQDAIBsHwbNJ0vonMm6TtZEe5O9JV3SQTBkcSgkEwCAYEg2AQDIJBMAgGBINgiMHsVufuSPOP668JgyMJwSAYEAyCQTAIBsEgGBAMgkEwCAbBgGAQDIJBMAgGwYBgEAyCQTAIBsFAPG63Ovcm6dwbxONlEnak7/ceTBgEg2AQDIIBwSAYBINgEAyCAcEgGGJQN4FHITdeY8IgGASDYBAMggHBIBgEg2AQDAgGwfBAN4uiNqU57NUJAAAAAElFTkSuQmCC" alt=""><div style="flex:1"><div class="logo"><b>MATCHA</b>.HTML</div><div class="sub"><em>&gt;</em> 10 + 1 FREE</div></div></header>
+
+  <div id="loginBox" class="box" style="display:none">
+    <div style="font-size:20px;font-weight:600">เข้าสู่ระบบ admin</div>
+    <div class="row" style="margin-top:12px"><input id="uid" type="text" placeholder="ID" style="flex:1"><input id="pin" type="password" placeholder="รหัสผ่าน" style="flex:1"></div>
+    <button class="btn y" id="loginBtn" style="width:100%;margin-top:10px">เข้าสู่ระบบ</button>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <span class="lbl">ผู้ใช้: <b id="who"></b></span>
+      <span class="row"><a class="lnk" href="admin.html">← ADMIN</a><a class="lnk" href="./">บัญชี</a></span>
+    </div>
+
+    <div class="box">
+      <div class="row" style="justify-content:space-between">
+        <span class="lbl">วันที่บันทึก</span>
+        <input type="date" id="date">
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="q" placeholder="🔍 ค้นหาชื่อ" style="flex:1">
+        <button class="btn y" id="addBtn">＋ เพิ่มชื่อ</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div><div class="k">สมาชิก</div><div class="v" id="sMem">0</div></div>
+      <div><div class="k">รอรับฟรี</div><div class="v" id="sFree">0</div></div>
+      <div><div class="k">แก้วสะสมรวม</div><div class="v" id="sCups">0</div></div>
+    </div>
+
+    <button class="btn o" id="saveImg" style="width:100%;margin-top:14px;font-size:18px">📷 บันทึกเป็นรูปภาพ (โปสเตอร์)</button>
+
+    <div class="list" id="list"><div class="empty">กำลังโหลด...</div></div>
+  </div>
+</div>
+
+<!-- แก้ไขรายชื่อ -->
+<div class="modal" id="mEdit"><div class="sheet">
+  <h3><span id="eName"></span><button data-close>×</button></h3>
+  <div id="eStat" class="lbl" style="margin-top:4px"></div>
+  <div class="sec">
+    <div class="lbl">เพิ่ม / ลด จำนวนแก้ว (วันที่ <b id="eDate"></b>)</div>
+    <div class="row" style="margin-top:8px">
+      <div class="qty"><button id="eMinus">−</button><input type="number" id="eQty" value="1"><button id="ePlus">＋</button></div>
+      <button class="btn y" id="eSave" style="flex:1">บันทึก</button>
+    </div>
+  </div>
+  <div class="sec" id="eRedeemBox">
+    <button class="btn g" id="eRedeem" style="width:100%">🎁 ใช้สิทธิ์แก้วฟรี (หัก 10 แก้ว)</button>
+  </div>
+  <div class="sec">
+    <div class="lbl">แก้ไขชื่อ</div>
+    <div class="row" style="margin-top:8px"><input type="text" id="eRename" style="flex:1"><button class="btn" id="eRenameBtn">บันทึกชื่อ</button></div>
+  </div>
+  <div class="sec">
+    <div class="lbl">ประวัติ (กด "ยกเลิก" ถ้าบันทึกผิด)</div>
+    <div class="hist" id="eHist"></div>
+  </div>
+  <div class="sec"><button class="btn red" id="eDel" style="width:100%">ลบรายชื่อนี้</button></div>
+</div></div>
+
+<!-- เพิ่มชื่อ -->
+<div class="modal" id="mAdd"><div class="sheet">
+  <h3><span>เพิ่มรายชื่อใหม่</span><button data-close>×</button></h3>
+  <div class="sec"><div class="lbl">ชื่อ</div><input type="text" id="aName" style="width:100%;margin-top:6px" placeholder="เช่น พี่ตี้"></div>
+  <div class="sec"><div class="lbl">จำนวนแก้วเริ่มต้น</div>
+    <div class="qty" style="margin-top:6px"><button id="aMinus">−</button><input type="number" id="aQty" value="1"><button id="aPlus">＋</button></div></div>
+  <button class="btn y" id="aSave" style="width:100%;margin-top:18px">เพิ่มรายชื่อ</button>
+</div></div>
+
+<!-- รูปภาพ -->
+<div class="modal" id="mImg"><div class="sheet">
+  <h3><span>รูปบอร์ดสะสมแต้ม</span><button data-close>×</button></h3>
+  <div class="lbl" style="margin-top:6px">มือถือ: กดค้างที่รูป → บันทึกรูปภาพ</div>
+  <img id="imgOut" alt="">
+  <a class="btn y" id="imgDl" download="MATCHA_stamp_board.png" style="display:block;text-align:center;text-decoration:none;margin-top:12px">⬇ ดาวน์โหลด PNG</a>
+</div></div>
+
+<div id="poster"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbxCuTMM5xERPcApcj84-vxWli_Qy-lxFXugBDvqyeuYHRO0mKDEgvip37a__f-XuaQ7Fw/exec';
+const CUP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACoCAYAAAAy/QYeAAAB6UlEQVR42u3cIXLCQBSA4bcMojfAkUp0JaoqB+AAtVwAXYFkuEBtD5ADoHoCNAIBsh6BCxdozQ4k7OT7PDNM8s9bkXmbpvNN0L/9+3eb87u3n4/U5f8ceVUIBsEgGASDYEAwCAbBIBgEg2BAMNzD2COIQX51NmEQDIJBMAgGBINgEAyCQTAIBgSDYOhVyt2tPu8WrcdXrqpukgmDIwnBIBgEA4JBMAgGwSAYBAOCQTD0JrWXo6/OmDAIBsEgGAQDgkEwCAbBIBgEA4JBMEQZN4FXdePpxZ83gUfmTeCd/s/zbmHC4EhCMAgGwYBgEAyCQTAIBsGAYBAMUd5u9fb06ekVbPW6NmFwJCEYBINgQDAIBsEgGASDYEAwCIYob7e6a6vZV9bvtoelt2zCIBgEg2AQDAgGwSAYBINgQDAIBsHwbNJ0vonMm6TtZEe5O9JV3SQTBkcSgkEwCAYEg2AQDIJBMAgGBINgiMHsVufuSPOP668JgyMJwSAYEAyCQTAIBsEgGBAMgkEwCAbBgGAQDIJBMAgGwYBgEAyCQTAIBsFAPG63Ovcm6dwbxONlEnak7/ceTBgEg2AQDIIBwSAYBINgEAyCAcEgGGJQN4FHITdeY8IgGASDYBAMggHBIBgEg2AQDAgGwfBAN4uiNqU57NUJAAAAAElFTkSuQmCC';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem('mha_'+k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('mha_'+k,v)}catch(e){}}};
+let user=LS.get('user',''),pin=LS.get('pin',''),D={goal:10,members:[]},cur=null,busy=false;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+async function api(action,p={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,user,pass:pin},p))});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
+async function run(action,p,msg){if(busy)return;busy=true;document.body.style.cursor='progress';
+  try{D=await api(action,p);render();if(cur)openEdit(cur.id,true);if(msg)toast(msg);return true}catch(e){toast(e.message);return false}finally{busy=false;document.body.style.cursor=''}}
+const today=()=>{const d=new Date(Date.now()+7*3600e3);return d.toISOString().slice(0,10)};
+const thDate=s=>{if(!s)return '-';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})};
+const selDate=()=>$('#date').value||today();
+
+/* login */
+$('#loginBtn').onclick=async()=>{user=$('#uid').value.trim();pin=$('#pin').value;
+  try{const r=await api('adminLogin');user=r.user;LS.set('user',user);LS.set('pin',pin);start()}catch(e){toast(e.message)}};
+$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#loginBtn').click()};
+async function start(){$('#loginBox').style.display='none';$('#app').style.display='block';$('#who').textContent=user;$('#date').value=today();
+  try{D=await api('stampList');render()}catch(e){toast(e.message)}}
+(async()=>{if(user&&pin){try{await api('adminLogin');start();return}catch(e){}}$('#loginBox').style.display='block'})();
+
+/* list */
+const sorted=()=>[...D.members].sort((a,b)=>b.current-a.current||a.name.localeCompare(b.name,'th'));
+function cellsHtml(n){let h='';for(let k=0;k<10;k++)h+=`<i class="${k<Math.min(n,10)?'on':''}"></i>`;return h}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=sorted().filter(m=>!q||m.name.toLowerCase().includes(q));
+  $('#sMem').textContent=D.members.length;
+  $('#sFree').textContent=D.members.filter(m=>m.current>=D.goal).length;
+  $('#sCups').textContent=D.members.reduce((s,m)=>s+m.cups,0);
+  if(!list.length){$('#list').innerHTML='<div class="empty">ไม่พบรายชื่อ</div>';return}
+  $('#list').innerHTML=list.map(m=>{
+    const free=m.current>=D.goal;
+    const tags=(free?'<span class="tag">FREE ✓</span>':'')+(m.current===D.goal-1?'<span class="tag">อีก 1!</span>':'')+(m.current>D.goal?`<span class="tag n">รอบใหม่ ${m.current-D.goal}/10</span>`:'');
+    return `<div class="m${free?' free':''}" data-id="${m.id}">
+      <div class="info"><div class="nm">${esc(m.name)}</div>${tags?`<div class="tags">${tags}</div>`:''}
+        <div class="cells">${cellsHtml(m.current)}</div>
+        <div class="meta"><span class="cnt">${m.current}/10</span> · ล่าสุด ${thDate(m.lastDate)}${m.redeemed?` · รับฟรีแล้ว ${m.redeemed} ครั้ง`:''}</div></div>
+      <button class="plus" data-plus="${m.id}">+1</button><button class="more" data-more="${m.id}">⋯</button></div>`}).join('');
+}
+$('#q').oninput=render;
+$('#list').onclick=e=>{const p=e.target.closest('[data-plus]'),mo=e.target.closest('[data-more]');
+  if(p){const m=D.members.find(x=>x.id===p.dataset.plus);run('stampAdd',{id:m.id,qty:1,date:selDate()},`+1 แก้ว ${m.name} (${thDate(selDate())})`)}
+  else if(mo)openEdit(mo.dataset.more)};
+
+/* modals */
+$$('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.modal').classList.remove('on');cur=null});
+$$('.modal').forEach(m=>m.onclick=e=>{if(e.target===m){m.classList.remove('on');cur=null}});
+function openEdit(id,refresh){const m=D.members.find(x=>x.id===id);if(!m){$('#mEdit').classList.remove('on');cur=null;return}cur=m;
+  $('#eName').textContent=m.name;$('#eDate').textContent=thDate(selDate());
+  $('#eStat').innerHTML=`สะสมรอบนี้ <b>${m.current}/10</b> · รวมทั้งหมด ${m.cups} แก้ว · รับฟรีแล้ว ${m.redeemed} ครั้ง`;
+  $('#eRedeemBox').style.display=m.current>=D.goal?'':'none';
+  if(!refresh){$('#eQty').value=1;$('#eRename').value=m.name}
+  $('#eHist').innerHTML=m.logs.length?m.logs.map(l=>`<div class="h"><span class="d">${thDate(l.date)}<br><small style="opacity:.7">${esc(l.note||'')}${l.by?' · '+esc(l.by):''}</small></span>
+    <span class="q${l.type==='redeem'?' r':''}">${l.type==='redeem'?'🎁 รับฟรี':(l.qty>0?'+':'')+l.qty+' แก้ว'}</span><button data-undo="${l.logId}">ยกเลิก</button></div>`).join(''):'<div class="lbl">ยังไม่มีประวัติ</div>';
+  $('#mEdit').classList.add('on')}
+$('#eMinus').onclick=()=>{$('#eQty').value=(+$('#eQty').value||0)-1};
+$('#ePlus').onclick=()=>{$('#eQty').value=(+$('#eQty').value||0)+1};
+$('#eSave').onclick=()=>{const q=+$('#eQty').value||0;if(!q)return toast('ใส่จำนวนแก้วก่อน');run('stampAdd',{id:cur.id,qty:q,date:selDate()},`${q>0?'+':''}${q} แก้ว ${cur.name}`)};
+$('#eRedeem').onclick=()=>{if(confirm(`${cur.name} ใช้สิทธิ์แก้วฟรี วันที่ ${thDate(selDate())} ?`))run('stampRedeem',{id:cur.id,date:selDate()},'บันทึกรับแก้วฟรีแล้ว 🎁')};
+$('#eRenameBtn').onclick=()=>{const n=$('#eRename').value.trim();if(n)run('stampMember',{op:'rename',id:cur.id,name:n},'แก้ไขชื่อแล้ว')};
+$('#eHist').onclick=e=>{const b=e.target.closest('[data-undo]');if(b&&confirm('ยกเลิกรายการนี้?'))run('stampUndo',{logId:b.dataset.undo},'ยกเลิกแล้ว')};
+$('#eDel').onclick=async()=>{if(confirm(`ลบ ${cur.name} ออกจากรายชื่อ?`)){const n=cur.name;const ok=await run('stampMember',{op:'delete',id:cur.id},'ลบ '+n+' แล้ว');if(ok){$('#mEdit').classList.remove('on');cur=null}}};
+$('#addBtn').onclick=()=>{$('#aName').value=$('#q').value.trim();$('#aQty').value=1;$('#mAdd').classList.add('on');setTimeout(()=>$('#aName').focus(),100)};
+$('#aMinus').onclick=()=>{$('#aQty').value=Math.max(0,(+$('#aQty').value||0)-1)};
+$('#aPlus').onclick=()=>{$('#aQty').value=(+$('#aQty').value||0)+1};
+$('#aSave').onclick=async()=>{const n=$('#aName').value.trim();if(!n)return toast('กรอกชื่อก่อน');
+  if(await run('stampMember',{op:'add',name:n,qty:+$('#aQty').value||0,date:selDate()},'เพิ่ม '+n+' แล้ว')){$('#mAdd').classList.remove('on');$('#q').value='';render()}};
+
+/* poster image */
+function posterHtml(){
+  const L=sorted(),dense=L.length>24,half=Math.ceil(L.length/2);
+  const row=m=>{const c=m.current;let st;
+    if(c>=10)st='<b class="fb">FREE ✓</b>';else if(c===9)st='<b class="nx">อีก 1!</b>';else st=`<b class="st">${c}/10</b>`;
+    return `<div class="r${c>=10?' w':''}"><div class="n">${esc(m.name)}${c>10?`<small>รอบใหม่ ${c-10}/10</small>`:''}</div><div class="pc">${cellsHtml(c)}</div>${st}</div>`};
+  const free=L.filter(m=>m.current>=10).map(m=>esc(m.name)),again=L.filter(m=>m.current>10).map(m=>esc(m.name));
+  let bg='';for(let i=0;i<34;i++)bg+='HOME TO MATCHA LOVERS · '.repeat(6)+'\n';
+  $('#poster').className=dense?'dense':'';
+  $('#poster').innerHTML=`<div class="bgt">${bg}</div><div class="fr"></div>
+  <div class="lg">MATCHA<span>.HTML</span></div><div class="lgs"><b>&gt;</b>404: STRESS NOT FOUND</div>
+  <div class="hero"><div class="ty">10<span>+1</span> FREE!</div><div class="tth">สะสมครบ 10 แก้ว รับฟรี 1 แก้ว · เมนูอะไรก็ได้</div></div>
+  <div class="win"><div class="wb"><span>stamp_board.html</span><span class="dt">อัปเดต ${thDate(selDate())}</span></div>
+  <div class="cols"><div class="col">${L.slice(0,half).map(row).join('')}</div><div class="col">${L.slice(half).map(row).join('')}</div></div></div>
+  <div class="ft">${free.length?`<div class="a">ยินดีด้วย ${free.join(' · ')} รับแก้วฟรีได้เลย 🎉</div>`:'<div class="a">สะสมได้ทุกเมนู คนต่อไปคือคุณ ♥</div>'}
+  ${again.length?`<div class="b">${again.join(' · ')} เริ่มสะสมรอบใหม่แล้ว</div>`:''}</div>`;
+}
+$('#saveImg').onclick=async()=>{
+  if(!D.members.length)return toast('ยังไม่มีรายชื่อ');
+  if(!window.html2canvas)return toast('โหลดตัวสร้างรูปไม่สำเร็จ ลองรีเฟรช');
+  const b=$('#saveImg');b.disabled=true;b.textContent='กำลังสร้างรูป...';
+  try{posterHtml();await document.fonts.ready;await new Promise(r=>setTimeout(r,200));
+    const p=$('#poster');p.style.left='0';p.style.zIndex='-1';
+    const cv=await html2canvas(p,{scale:2,backgroundColor:'#1E3A8A',useCORS:true,logging:false,width:1240,height:1754,windowWidth:1240});
+    p.style.left='-99999px';
+    const url=cv.toDataURL('image/png');$('#imgOut').src=url;$('#imgDl').href=url;
+    $('#imgDl').download='MATCHA_stamp_board_'+selDate()+'.png';$('#mImg').classList.add('on');
+  }catch(e){toast('สร้างรูปไม่สำเร็จ: '+e.message)}finally{b.disabled=false;b.textContent='📷 บันทึกเป็นรูปภาพ (โปสเตอร์)'}};
+</script>
+</body>
+</html>
