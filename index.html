@@ -65,6 +65,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow)}
 .btn:disabled{opacity:.5}
 .seg{display:flex;border:3px solid var(--cream)}.seg button{flex:1;padding:10px;background:transparent;border:none;cursor:pointer;font-size:15px}
 .seg button.on{background:var(--cream);color:var(--navy);font-weight:600}
+.rseg button{font-size:14px;padding:9px 4px}
+#rCustom{display:none;margin-top:8px}#rCustom.on{display:flex}#rCustom label{margin:0 0 4px;font-size:13px;opacity:.8}
 
 /* menu cards */
 .menu{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--navy2);border:3px solid rgba(255,244,220,.25);margin-bottom:8px}
@@ -140,16 +142,18 @@ nav button.on{background:var(--navy);color:var(--yellow)}
   <!-- HOME -->
   <section id="home" class="on">
     <a class="orderbtn" href="admin.html"><span>📥 รับออเดอร์ลูกค้า</span><span><b id="newCnt"></b> ADMIN &gt;</span></a>
-    <h2>today</h2>
-    <div class="muted" id="todayLabel"></div>
+    <h2 id="rTitle">today</h2>
+    <div class="seg rseg" id="rSeg"><button data-r="today" class="on">วันนี้</button><button data-r="7d">7 วัน</button><button data-r="month">เดือนนี้</button><button data-r="custom">เลือกเอง</button></div>
+    <div class="row" id="rCustom"><div><label for="rFrom">ตั้งแต่</label><input type="date" id="rFrom"></div><div><label for="rTo">ถึง</label><input type="date" id="rTo"></div></div>
+    <div class="muted" id="todayLabel" style="margin-top:10px"></div>
     <div class="grid2" style="margin-top:10px">
-      <div class="panel stat"><div class="k">รายรับวันนี้</div><div class="v pos" id="tIn">0</div></div>
-      <div class="panel stat"><div class="k">รายจ่ายวันนี้</div><div class="v neg" id="tOut">0</div></div>
-      <div class="panel stat"><div class="k">กำไรวันนี้</div><div class="v y" id="tNet">0</div></div>
+      <div class="panel stat"><div class="k"><span class="rk">รายรับวันนี้</span></div><div class="v pos" id="tIn">0</div></div>
+      <div class="panel stat"><div class="k"><span class="rk">รายจ่ายวันนี้</span></div><div class="v neg" id="tOut">0</div></div>
+      <div class="panel stat"><div class="k"><span class="rk">กำไรวันนี้</span></div><div class="v y" id="tNet">0</div></div>
       <div class="panel stat"><div class="k">ขายได้ (แก้ว)</div><div class="v" id="tCups">0</div></div>
     </div>
     <div class="panel">
-      <div class="k" style="font-size:13px;opacity:.8">เป้าวันนี้ <span id="goalTxt"></span></div>
+      <div class="k" style="font-size:13px;opacity:.8"><span id="goalLbl">เป้าวันนี้</span> <span id="goalTxt"></span></div>
       <div class="pbar" id="goalBar"></div>
     </div>
     <h2>this month</h2>
@@ -159,9 +163,9 @@ nav button.on{background:var(--navy);color:var(--yellow)}
       <div class="panel stat"><div class="k">กำไรเดือนนี้</div><div class="v y" id="mNet">0</div></div>
       <div class="panel stat"><div class="k">แก้วทั้งเดือน</div><div class="v" id="mCups">0</div></div>
     </div>
-    <h2>partners</h2>
+    <h2 id="pTitle">partners</h2>
     <div class="panel" id="partners"></div>
-    <h2>last 7 days</h2>
+    <h2 id="cTitle">last 7 days</h2>
     <div class="panel"><div class="chart" id="chart"></div>
       <div class="legend"><span><i style="background:var(--green)"></i>รายรับ</span><span><i style="background:var(--orange)"></i>รายจ่าย</span></div></div>
     <h2>top menu</h2>
@@ -379,10 +383,31 @@ setInterval(()=>{if($('#home').classList.contains('on'))checkOrders()},30000);
 
 /* ===== HOME ===== */
 const sum=(arr,f)=>arr.reduce((a,x)=>a+(f?f(x):x),0);
+/* ===== PERIOD (ช่วงเวลา) ===== */
+let R=Object.assign({mode:'today',from:'',to:''},LS.get('range',{}));
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return ymd(x)};
+const dayCount=(a,b)=>{const [y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/864e5)+1};
+function period(){
+  const t=TODAY();
+  if(R.mode==='7d')return {from:addDays(t,-6),to:t,name:'7 วันล่าสุด',k:' 7 วัน',tag:'last 7 days'};
+  if(R.mode==='month')return {from:t.slice(0,8)+'01',to:t,name:'เดือนนี้',k:'เดือนนี้',tag:'this month'};
+  if(R.mode==='custom'){let f=R.from||t,e=R.to||t;if(f>e){const z=f;f=e;e=z}return {from:f,to:e,name:'ช่วงที่เลือก',k:'ช่วงนี้',tag:'custom range'}}
+  return {from:t,to:t,name:'วันนี้',k:'วันนี้',tag:'today'};
+}
+function initRange(){
+  const t=TODAY(); if(!R.from)R.from=t.slice(0,8)+'01'; if(!R.to)R.to=t;
+  $('#rFrom').value=R.from;$('#rTo').value=R.to;
+  const sync=()=>{$$('#rSeg button').forEach(b=>b.classList.toggle('on',b.dataset.r===R.mode));$('#rCustom').classList.toggle('on',R.mode==='custom')};
+  $$('#rSeg button').forEach(b=>b.onclick=()=>{R.mode=b.dataset.r;LS.set('range',R);sync();renderHome()});
+  ['#rFrom','#rTo'].forEach(id=>$(id).onchange=()=>{R.from=$('#rFrom').value;R.to=$('#rTo').value;LS.set('range',R);renderHome()});
+  sync();
+}
 function renderHome(){
-  const t=TODAY(), m=t.slice(0,7), d=new Date();
-  $('#todayLabel').textContent='วัน'+thDays[d.getDay()]+' '+thDate(t);
-  const td=TX.filter(x=>x.date===t), md=TX.filter(x=>String(x.date).slice(0,7)===m);
+  const t=TODAY(), m=t.slice(0,7), P=period(), n=dayCount(P.from,P.to);
+  $('#rTitle').textContent=P.tag;
+  $('#todayLabel').textContent=P.from===P.to?('วัน'+thDays[new Date(P.from+'T00:00').getDay()]+' '+thDate(P.from)):(thDate(P.from)+' – '+thDate(P.to)+' ('+n+' วัน)');
+  $$('.rk').forEach((e,i)=>e.textContent=['รายรับ','รายจ่าย','กำไร'][i]+P.k);
+  const td=TX.filter(x=>String(x.date)>=P.from&&String(x.date)<=P.to), md=TX.filter(x=>String(x.date).slice(0,7)===m);
   const inc=a=>sum(a.filter(x=>x.type==='income'),x=>+x.amount), exp=a=>sum(a.filter(x=>x.type==='expense'),x=>+x.amount), cups=a=>sum(a.filter(x=>x.type==='income'),x=>+x.qty||0);
   $('#tIn').textContent=fmt(inc(td));$('#tOut').textContent=fmt(exp(td));
   const tn=inc(td)-exp(td);$('#tNet').textContent=fmt(tn);$('#tNet').className='v '+(tn<0?'neg':'y');
@@ -390,19 +415,24 @@ function renderHome(){
   $('#mIn').textContent=fmt(inc(md));$('#mOut').textContent=fmt(exp(md));
   const mn=inc(md)-exp(md);$('#mNet').textContent=fmt(mn);$('#mNet').className='v '+(mn<0?'neg':'y');
   $('#mCups').textContent=cups(md);
-  const g=+S.goalCups||20, c=cups(td), f=Math.min(10,Math.round(c/g*10));
+  const g=(+S.goalCups||20)*n, c=cups(td), f=Math.min(10,Math.round(c/g*10));
+  $('#goalLbl').textContent='เป้า'+P.k;
   $('#goalTxt').textContent=c+' / '+g+' แก้ว ('+Math.min(100,Math.round(c/g*100))+'%)';
   $('#goalBar').innerHTML=Array.from({length:10},(_,i)=>'<i class="'+(i<f?'f':'')+'"></i>').join('');
-  renderPartners(md,inc(md)-exp(md));
-  // chart
-  const days=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return ymd(x)});
+  const pd=R.mode==='today'?md:td; // โหมดวันนี้: หุ้นส่วนสรุปทั้งเดือนเหมือนเดิม
+  renderPartners(pd,inc(pd)-exp(pd));
+  $('#pTitle').textContent='partners · '+(R.mode==='today'?'this month':P.tag);
+  // chart: ช่วงที่เลือก (2–31 วัน) ไม่งั้นแสดง 7 วันล่าสุด
+  const useR=n>=2&&n<=31;
+  $('#cTitle').textContent=useR?'daily · '+P.tag:'last 7 days';
+  const days=useR?[...Array(n)].map((_,i)=>addDays(P.from,i)):[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return ymd(x)});
   const vals=days.map(k=>{const a=TX.filter(x=>x.date===k);return [inc(a),exp(a)]});
   const mx=Math.max(1,...vals.flat());
   $('#chart').innerHTML=days.map((k,i)=>'<div class="c"><div class="pair"><div class="b" style="height:'+(vals[i][0]/mx*100)+'%"></div><div class="b e" style="height:'+(vals[i][1]/mx*100)+'%"></div></div><div class="l">'+k.slice(8)+'</div></div>').join('');
   // top menu
-  const agg={};md.filter(x=>x.type==='income').forEach(x=>{agg[x.menu||'อื่นๆ']=(agg[x.menu||'อื่นๆ']||0)+(+x.qty||0)});
+  const agg={};td.filter(x=>x.type==='income').forEach(x=>{agg[x.menu||'อื่นๆ']=(agg[x.menu||'อื่นๆ']||0)+(+x.qty||0)});
   const top=Object.entries(agg).sort((a,b)=>b[1]-a[1]);
-  $('#topMenu').innerHTML=top.length?top.map(([n,q],i)=>'<div class="tx"><div>'+(i+1)+'. '+esc(n)+'</div><div class="a in">'+q+' แก้ว</div></div>').join(''):'<div class="muted">ยังไม่มีข้อมูลเดือนนี้</div>';
+  $('#topMenu').innerHTML=top.length?top.map(([n,q],i)=>'<div class="tx"><div>'+(i+1)+'. '+esc(n)+'</div><div class="a in">'+q+' แก้ว</div></div>').join(''):'<div class="muted">ยังไม่มีข้อมูลในช่วงนี้</div>';
 }
 function renderPartners(md,P){
   const tot=sum(S.owners,o=>+o.share||0)||1;
@@ -680,6 +710,7 @@ async function saveSettings(){
 
 /* boot */
 $('#sDate').value=TODAY();
+initRange();
 loadAll();
 </script>
 </body>
