@@ -256,7 +256,8 @@ nav button.on{background:var(--navy);color:var(--yellow)}
   <!-- LOG -->
   <section id="log">
     <h2>history</h2>
-    <div class="row"><input type="month" id="lMonth"><select id="lType"><option value="">ทั้งหมด</option><option value="income">รายรับ</option><option value="expense">รายจ่าย</option></select></div>
+    <div class="row"><div><label for="lFrom" style="margin:0 0 4px;font-size:13px;opacity:.8">ตั้งแต่</label><input type="date" id="lFrom"></div><div><label for="lTo" style="margin:0 0 4px;font-size:13px;opacity:.8">ถึง</label><input type="date" id="lTo"></div></div>
+    <div class="row" style="margin-top:10px"><select id="lType"><option value="">ทั้งหมด</option><option value="income">รายรับ</option><option value="expense">รายจ่าย</option></select></div>
     <div class="panel" style="margin-top:12px"><div class="grid2"><div class="stat"><div class="k">รับ</div><div class="v pos" id="lIn">0</div></div><div class="stat"><div class="k">จ่าย</div><div class="v neg" id="lOut">0</div></div></div></div>
     <div id="lList"></div>
     <button class="btn ghost" id="lCsv">EXPORT CSV &gt;</button>
@@ -630,9 +631,8 @@ $('#cSave').onclick=()=>saveSettings();
 
 /* ===== LOG ===== */
 function renderLog(){
-  if(!$('#lMonth').value)$('#lMonth').value=TODAY().slice(0,7);
-  const m=$('#lMonth').value,t=$('#lType').value;
-  const a=TX.filter(x=>String(x.date).slice(0,7)===m&&(!t||x.type===t)).sort((x,y)=>(y.date+(y.createdAt||'')).localeCompare(x.date+(x.createdAt||'')));
+  const t=$('#lType').value, [f,e]=logRange();
+  const a=TX.filter(x=>String(x.date)>=f&&String(x.date)<=e&&(!t||x.type===t)).sort((x,y)=>(y.date+(y.createdAt||'')).localeCompare(x.date+(x.createdAt||'')));
   $('#lIn').textContent=fmt(sum(a.filter(x=>x.type==='income'),x=>+x.amount));
   $('#lOut').textContent=fmt(sum(a.filter(x=>x.type==='expense'),x=>+x.amount));
   $('#lList').innerHTML=a.length?a.map(x=>'<div class="tx"><div class="t" data-ed="'+esc(x.id)+'"><div>'+esc(x.type==='income'?(x.menu+' ×'+x.qty):x.category+(+x.qty?' · '+fmt2(+x.qty)+' '+(x.unit||''):''))+'<span class="ed">EDIT</span></div><div class="s">'+thDate(x.date)+(x.owner?' · '+esc(x.owner):'')+(x.payment?' · '+esc(x.payment):'')+(x.note?' · '+esc(x.note):'')+(x.receiptUrl?' · <a href="'+esc(x.receiptUrl)+'" target="_blank">'+(x.type==='income'?'สลิป':'ใบเสร็จ')+'</a>':'')+'</div></div><div style="display:flex;align-items:flex-start"><span class="a '+(x.type==='income'?'in':'out')+'">'+(x.type==='income'?'+':'−')+fmt2(+x.amount)+'</span><button class="del" data-id="'+esc(x.id)+'">✕</button></div></div>').join(''):'<div class="muted" style="padding:14px 0">ไม่มีรายการ</div>';
@@ -674,12 +674,19 @@ $('#edSave').onclick=async()=>{
   catch(e){toast('แก้ไขไม่ได้: '+e.message)}finally{loading(false)}
 };
 let delArmed=0;function confirmDel(){const n=Date.now();if(n-delArmed<3000){delArmed=0;return true}delArmed=n;toast('กด ✕ อีกครั้งเพื่อยืนยันการลบ');return false}
-$('#lMonth').onchange=renderLog;$('#lType').onchange=renderLog;
+function logRange(){
+  const t=TODAY();
+  if(!$('#lFrom').value)$('#lFrom').value=t.slice(0,8)+'01';
+  if(!$('#lTo').value)$('#lTo').value=t;
+  let f=$('#lFrom').value,e=$('#lTo').value; if(f>e){const z=f;f=e;e=z}
+  return [f,e];
+}
+$('#lFrom').onchange=renderLog;$('#lTo').onchange=renderLog;$('#lType').onchange=renderLog;
 $('#lCsv').onclick=()=>{
-  const m=$('#lMonth').value,a=TX.filter(x=>String(x.date).slice(0,7)===m);
+  const [f,e]=logRange(),a=TX.filter(x=>String(x.date)>=f&&String(x.date)<=e);
   const h=['date','type','category','menu','qty','unit','amount','payment','owner','note','slipRef','receiptUrl'];
   const csv='﻿'+h.join(',')+'\n'+a.map(x=>h.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(',')).join('\n');
-  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));l.download='matcha_'+m+'.csv';l.click();
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));l.download='matcha_'+f+'_'+e+'.csv';l.click();
 };
 
 /* ===== SETTINGS ===== */
